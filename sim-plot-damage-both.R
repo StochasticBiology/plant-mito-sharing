@@ -58,11 +58,15 @@ fig.1 = ggarrange(
   ggplot(df.res, aes(x=meanprot, y=meandna, fill=p)) + geom_tile() + 
     scale_fill_viridis() + facet_wrap(~ paste("n =",n)) + 
     theme_minimal() +
-    labs(x = "Mean copies per mito\nof each protein type", y = "Mean DNA per mito", fill = "MtDNAs\nin\nDNA-\ncomplex"),
+    labs(x = "Mean copies per mito\nof each protein type", 
+         y = "Mean DNA per mito", 
+         fill = "Proportion\nof mtDNAs\nin DNA-\ncomplex"),
   ggplot(df.res, aes(x=meanprot, y=meandna, fill=p1)) + geom_tile() + 
     scale_fill_viridis() + facet_wrap(~ paste("n =",n)) + 
     theme_minimal() +
-    labs(x = "Mean copies per mito\nof each protein type", y = "Mean DNA per mito", fill = "MtDNAs\nwith\npartner\nand\ndimer"),
+    labs(x = "Mean copies per mito\nof each protein type", 
+         y = "Mean DNA per mito", 
+         fill = "Proportion\nof mtDNAs\nwith\npartner\nand dimer"),
   labels=c("A", "B"),
   nrow=2
 )
@@ -85,9 +89,9 @@ if(FALSE) {
   df.1 = read.csv(paste0("sim-damage-update-5-0.csv", collapse=""))
   df.2 = read.csv(paste0("sim-damage-update-2-0.csv", collapse=""))
   
-  expt.labels = c("BER", "Template", "BER-complex")
+  expt.labels = c("BER", "TR", "BER-complex")
 }
-expt.set = c("BER", "Template")
+expt.set = c("BER", "TR")
 
 df.0$expt = expt.labels[1]
 df.1$expt = expt.labels[2]
@@ -188,7 +192,7 @@ fig.2 = ggarrange(
     labs(x = "Targetting rule\n(no exchange)", y = "MtDNAs with\nprotein", 
          color = "Mean\nproteins\nper\nmito") +
     ylim(0,100) + facet_wrap(~expt),
-  ggplot(df_sub[df_sub$expt == "Template",], aes(x = target, y = completes2, color=factor(meanprot))) + 
+  ggplot(df_sub[df_sub$expt == "TR",], aes(x = target, y = completes2, color=factor(meanprot))) + 
     geom_boxplot() +
     # geom_beeswarm(size=bs.size, dodge.width=dw.size) +   
     theme(axis.text.x = element_text(angle=90)) +
@@ -357,7 +361,7 @@ df_sub = df_sub_strip[df_sub_strip$target != "Incomplete",]
 
 my.aov = aov(avdamage ~ target *swap, data=df_sub[df_sub$expt=="BER",])
 summary(my.aov)
-my.aov = aov(avdamage ~ target *swap, data=df_sub[df_sub$expt=="Template",])
+my.aov = aov(avdamage ~ target *swap, data=df_sub[df_sub$expt=="TR",])
 summary(my.aov)
 my.aov = aov(avdamage ~ target *swap, data=df_sub)
 summary(my.aov)
