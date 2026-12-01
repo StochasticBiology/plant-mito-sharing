@@ -7,18 +7,17 @@
 // 0 -- BER pathway where we don't require all proteins together simultaneously
 // 1 -- TR pathway
 // 2 -- BER pathway where we do require all proteins together simultaneously
+// 3 -- TR but using the same molecule (no need for independent template)
 #define EXPT_NORMAL 0
 #define EXPT_TEMPLATE 1
 #define EXPT_COMPLEX 2
+#define EXPT_INTRATEMPLATE 3
 
 // ----- change this to run different experiments
 // -- for EXPT_NORMAL and EXPT_COMPLEX we have NPROTS = 5, requiring monomers
-// -- for EXPT_TEMPLATE we have NPROTS = 1, requiring dimers
+// -- for EXPT_TEMPLATE and EXPT_INTRATEMPLATE we have NPROTS = 1, requiring dimers
 int EXPT, NPROTS;
 int CHOOSE_RANDOM;
-
-//#define EXPT EXPT_COMPLEX
-//#define NPROTS (EXPT == EXPT_TEMPLATE ? 1 : 5)
 
 #define NMITO 300    // number of mitochondria
 #define MAXT 1000   // timescale
@@ -163,6 +162,10 @@ int required(int moltype)
   if(EXPT == EXPT_TEMPLATE) {
     if(moltype == REQ_PROTEIN) return 2;
     if(moltype == REQ_DNA) return 2;
+  }
+  if(EXPT == EXPT_INTRATEMPLATE) {
+    if(moltype == REQ_PROTEIN) return 2;
+    if(moltype == REQ_DNA) return 0;
   }
   if(moltype == REQ_PROTEIN) return 1;
   if(moltype == REQ_DNA) return 0;
@@ -870,11 +873,12 @@ int main(int argc, char *argv[])
   
   if(argc != 3) {
     printf("Which experiment should I run? 0-5 and should I choose random mitos when I can't choose principled? 0-1\n");
+    printf("The manuscript currently uses BER (0,0); TR (5,0); intramolecular TR (6,0)\n");
     return 0;
   }
   EXPTlabel = atoi(argv[1]);
-  if(EXPTlabel < 0 || EXPTlabel > 5) {
-    printf("Experiment not recognised. 0-5\n");
+  if(EXPTlabel < 0 || EXPTlabel > 6) {
+    printf("Experiment not recognised. 0-6\n");
     return 0;
   }
   CHOOSE_RANDOM = atoi(argv[2]);
@@ -894,6 +898,7 @@ int main(int argc, char *argv[])
   case 3: EXPT = EXPT_NORMAL; NPROTS = 5; minEXPRESSION = 4; maxEXPRESSION = 20; break;
   case 4: EXPT = EXPT_COMPLEX; NPROTS = 5; minEXPRESSION = 4; maxEXPRESSION = 20; break;
   case 5: EXPT = EXPT_TEMPLATE; NPROTS = 1; minEXPRESSION = 4; maxEXPRESSION = 20; minMUT = 0.002; maxMUT = 0.0081; break;
+  case 6: EXPT = EXPT_INTRATEMPLATE; NPROTS = 1; minEXPRESSION = 4; maxEXPRESSION = 20; minMUT = 0.002; maxMUT = 0.0081; break;
   }
   
   // target: 0 random, 1 only DNA, 2 only without DNA-complex, 3 only with DNA without complex, 4 all in one
